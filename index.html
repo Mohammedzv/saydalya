@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d6b68">
+<title>ELALMY CARE | رعاية أقرب للجميع</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap');
+:root{--teal:#087f78;--deep:#075653;--ink:#153337;--muted:#6b8183;--bg:#f3f8f7;--line:#dce9e7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,sans-serif}
+header{background:linear-gradient(120deg,#063f43,#0c7771);color:white;padding:20px max(5vw,20px) 54px}
+nav{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between}.brand{font-size:22px;font-weight:900;letter-spacing:.5px}.brand span{color:#a7f3d0}.navtag{font-size:12px;border:1px solid #ffffff55;padding:7px 12px;border-radius:30px}
+.hero{max-width:1100px;margin:35px auto 0;display:grid;grid-template-columns:1.3fr .7fr;gap:30px;align-items:center}.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.35;margin:0 0 12px}.hero p{color:#d0eeea;line-height:2;margin:0;max-width:620px}.heroicon{justify-self:center;width:180px;height:180px;border-radius:45px;background:#ffffff18;display:grid;place-items:center;font-size:90px;border:1px solid #ffffff33;box-shadow:0 20px 60px #002c2b55}
+main{max-width:1100px;margin:-25px auto 50px;padding:0 18px}.panel{background:white;border:1px solid var(--line);border-radius:24px;padding:26px;box-shadow:0 18px 45px #164b4410}.panel h2{margin:0 0 5px;font-size:23px}.sub{color:var(--muted);font-size:14px;line-height:1.9;margin:0 0 20px}
+.upload{border:2px dashed #a7cbc5;background:#f7fcfb;border-radius:20px;padding:26px;text-align:center;cursor:pointer;transition:.2s}.upload:hover{border-color:var(--teal);background:#effaf8}.camera{font-size:42px}.upload strong{display:block;margin:7px 0}.upload small{color:var(--muted)}input[type=file]{display:none}.preview{max-width:100%;max-height:240px;border-radius:14px;margin:15px auto 0;display:none}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.btn{border:0;border-radius:13px;padding:12px 20px;font:700 14px Cairo;cursor:pointer}.primary{background:var(--teal);color:white}.secondary{background:#e9f4f2;color:var(--deep)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.field{margin-top:20px}.field label{display:block;font-weight:700;margin-bottom:8px}.field input{width:100%;padding:14px 15px;border:1px solid var(--line);border-radius:12px;font:inherit;outline:none}.field input:focus{border-color:var(--teal);box-shadow:0 0 0 3px #087f7818}
+.status{margin-top:15px;padding:13px 15px;border-radius:12px;background:#eff7f6;color:#426363;font-size:13px;line-height:1.8}.status.warn{background:#fff7e8;color:#855b12}.status.ok{background:#edf8f0;color:#24623a}
+.result{display:none;margin-top:22px;border-top:1px solid var(--line);padding-top:22px}.result h3{margin:0 0 12px}.resultgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.info{background:#f6faf9;border:1px solid var(--line);border-radius:14px;padding:14px}.info b{display:block;color:var(--deep);margin-bottom:5px}.info p{margin:0;color:#50696a;font-size:13px;line-height:1.8}
+.notice{margin-top:18px;border-right:4px solid #d49a2a;background:#fff9ec;padding:13px 15px;border-radius:10px;color:#73531b;font-size:13px;line-height:1.9}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}.mini{background:white;border:1px solid var(--line);border-radius:18px;padding:18px}.mini .ico{font-size:26px}.mini b{display:block;margin:7px 0}.mini p{font-size:12px;color:var(--muted);line-height:1.8;margin:0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.heroicon{display:none}.panel{padding:18px}.cards{grid-template-columns:1fr}.resultgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><nav><div class="brand">ELALMY <span>CARE</span></div><div class="navtag">الصحة حق للجميع</div></nav>
+<section class="hero"><div><h1>افهم علاجك…<br>بالعربي وبسهولة</h1><p>صوّر عبوة الدواء أو ارفع صورتها، واستخرج الاسم المكتوب عليها لمساعدتك في الوصول إلى معلوماته الطبية الموثوقة.</p></div><div class="heroicon">✚</div></section></header>
+<main>
+<section class="panel">
+<h2>🔎 التعرّف على الدواء</h2><p class="sub">ارفع صورة واضحة لواجهة العبوة أو الشريط. حاول أن يظهر الاسم والتركيز بوضوح.</p>
+<label class="upload" for="photo"><div class="camera">📷</div><strong>اضغط لتصوير الدواء أو اختيار صورة</strong><small>يدعم الصور من الهاتف والكاميرا</small><img id="preview" class="preview" alt="معاينة صورة الدواء"></label>
+<input id="photo" type="file" accept="image/*" capture="environment">
+<div class="actions"><button class="btn primary" id="scan" disabled>استخراج النص من الصورة</button><button class="btn secondary" id="clear">مسح الصورة</button></div>
+<div id="status" class="status">بعد اختيار الصورة اضغط «استخراج النص». قد تحتاج إلى مراجعة الاسم يدويًا قبل البحث.</div>
+<div class="field"><label for="drug">اسم الدواء بالعربي أو الإنجليزي</label><input id="drug" placeholder="اكتب الاسم كما يظهر على العبوة…"></div>
+<div class="actions"><button class="btn primary" id="lookup">متابعة إلى النشرة الطبية</button></div>
+<div id="result" class="result"><h3>نتيجة البحث</h3><div class="status warn">لم يتم ربط الموقع بعد بقاعدة بيانات دوائية معتمدة. لذلك لن نعرض نشرة أو جرعة غير متحقق منها. الاسم المستخرج يحتاج إلى مطابقته مع مصدر دوائي موثوق قبل اعتماد النتيجة.</div><div class="notice">تنبيه: لا تستخدم الدواء أو تغيّر جرعته اعتمادًا على قراءة الصورة وحدها. تحقّق من الاسم والتركيز والشكل الدوائي، واسأل الصيدلي أو الطبيب عند الشك.</div></div>
+</section>
+<section class="cards">
+<div class="mini"><div class="ico">🧾</div><b>نشرة عربية واضحة</b><p>عرض الاستعمالات والتحذيرات والآثار الجانبية بعد ربط مصدر طبي موثوق.</p></div>
+<div class="mini"><div class="ico">🛡️</div><b>معلومات آمنة</b><p>لا تخمين في أسماء الأدوية أو الجرعات عند عدم وضوح الصورة.</p></div>
+<div class="mini"><div class="ico">🌍</div><b>خدمة للجميع</b><p>تصميم عربي بسيط ومتجاوب مع الهواتف والشاشات المختلفة.</p></div>
+</section>
+</main><footer>© 2026 ELALMY CARE — معلومات تساعدك، والطبيب يحدد العلاج المناسب.</footer>
+<script>
+const photo=document.getElementById('photo'),preview=document.getElementById('preview'),scan=document.getElementById('scan'),statusBox=document.getElementById('status'),drug=document.getElementById('drug'),result=document.getElementById('result');
+let imageUrl='';
+photo.addEventListener('change',()=>{const f=photo.files[0];if(!f)return;if(imageUrl)URL.revokeObjectURL(imageUrl);imageUrl=URL.createObjectURL(f);preview.src=imageUrl;preview.style.display='block';scan.disabled=false;statusBox.textContent='تم اختيار الصورة. اضغط استخراج النص لقراءة الاسم الظاهر عليها.';statusBox.className='status'});
+scan.addEventListener('click',async()=>{if(!photo.files[0])return;statusBox.textContent='جارٍ تحميل محرك قراءة النصوص… يلزم اتصال بالإنترنت في أول استخدام.';scan.disabled=true;
+try{if(!window.Tesseract){await new Promise((resolve,reject)=>{let s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=resolve;s.onerror=reject;document.head.appendChild(s)})}
+const worker=await Tesseract.createWorker('eng+ara',1,{logger:m=>{if(m.status==='recognizing text')statusBox.textContent='جارٍ قراءة الصورة: '+Math.round((m.progress||0)*100)+'٪'}});const {data}=await worker.recognize(photo.files[0]);await worker.terminate();const text=(data.text||'').replace(/\s+/g,' ').trim();if(text){drug.value=text.slice(0,180);statusBox.textContent='تم استخراج نص مبدئي. راجع الاسم والتركيز بنفسك؛ قراءة الصور قد تخطئ خصوصًا مع العبوات اللامعة أو الخط الصغير.';statusBox.className='status ok'}else{statusBox.textContent='لم نتمكن من قراءة النص. جرّب صورة أوضح أو اكتب اسم الدواء يدويًا.';statusBox.className='status warn'}
+}catch(e){statusBox.textContent='تعذّر تشغيل قارئ النصوص. تأكد من اتصال الإنترنت، أو اكتب اسم الدواء يدويًا.';statusBox.className='status warn'}finally{scan.disabled=false}});
+document.getElementById('lookup').addEventListener('click',()=>{if(!drug.value.trim()){statusBox.textContent='اكتب اسم الدواء أولًا.';statusBox.className='status warn';return}result.style.display='block';result.scrollIntoView({behavior:'smooth',block:'nearest'})});
+document.getElementById('clear').addEventListener('click',()=>{photo.value='';preview.removeAttribute('src');preview.style.display='none';scan.disabled=true;drug.value='';result.style.display='none';statusBox.textContent='تم مسح الصورة. يمكنك اختيار صورة أخرى.';statusBox.className='status';if(imageUrl)URL.revokeObjectURL(imageUrl);imageUrl=''});
+</script>
+</body></html>
