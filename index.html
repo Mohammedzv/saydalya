@@ -21,6 +21,12 @@ main{max-width:1100px;margin:-25px auto 50px;padding:0 18px}.panel{background:wh
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}.mini{background:white;border:1px solid var(--line);border-radius:18px;padding:18px}.mini .ico{font-size:26px}.mini b{display:block;margin:7px 0}.mini p{font-size:12px;color:var(--muted);line-height:1.8;margin:0}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
 @media(max-width:700px){.hero{grid-template-columns:1fr}.heroicon{display:none}.panel{padding:18px}.cards{grid-template-columns:1fr}.resultgrid{grid-template-columns:1fr}}
+
+.live-list{display:grid;gap:14px;margin-top:18px}.drug-card{border:1px solid var(--line);border-radius:16px;padding:16px;background:#fbfdfd}
+.drug-card h4{margin:0 0 8px;color:var(--deep);font-size:18px}.meta{font-size:12px;color:var(--muted);line-height:1.8}
+.leaflet-section{border-top:1px solid var(--line);padding:13px 0}.leaflet-section h5{margin:0 0 7px;color:var(--deep);font-size:15px}.leaflet-section p{margin:0;white-space:pre-wrap;line-height:1.9;font-size:13px;color:#425b5d;max-height:260px;overflow:auto}
+.translate-link{display:inline-block;margin-top:8px;color:var(--teal);font-size:12px;font-weight:700;text-decoration:none}
+
 </style>
 </head>
 <body>
@@ -32,7 +38,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
 <label class="upload" for="photo"><div class="camera">📷</div><strong>اضغط لتصوير الدواء أو اختيار صورة</strong><small>يدعم الصور من الهاتف والكاميرا</small><img id="preview" class="preview" alt="معاينة صورة الدواء"></label>
 <input id="photo" type="file" accept="image/*" capture="environment">
 <div class="actions"><button class="btn primary" id="scan" disabled>استخراج النص من الصورة</button><button class="btn secondary" id="clear">مسح الصورة</button></div>
-<div id="status" class="status">بعد اختيار الصورة اضغط «استخراج النص». قد تحتاج إلى مراجعة الاسم يدويًا قبل البحث.</div>
+<div id="status" class="status">بعد اختيار الصورة اضغط «استخراج النص». راجع الاسم والتركيز يدويًا قبل البحث.</div>
 <div class="field"><label for="drug">اسم الدواء بالعربي أو الإنجليزي</label><input id="drug" placeholder="اكتب الاسم كما يظهر على العبوة…"></div>
 <div class="actions"><button class="btn primary" id="lookup">متابعة إلى النشرة الطبية</button></div>
 <div id="result" class="result"><h3>نتيجة البحث</h3><div class="status warn">لم يتم ربط الموقع بعد بقاعدة بيانات دوائية معتمدة. لذلك لن نعرض نشرة أو جرعة غير متحقق منها. الاسم المستخرج يحتاج إلى مطابقته مع مصدر دوائي موثوق قبل اعتماد النتيجة.</div><div class="notice">تنبيه: لا تستخدم الدواء أو تغيّر جرعته اعتمادًا على قراءة الصورة وحدها. تحقّق من الاسم والتركيز والشكل الدوائي، واسأل الصيدلي أو الطبيب عند الشك.</div></div>
@@ -51,7 +57,54 @@ scan.addEventListener('click',async()=>{if(!photo.files[0])return;statusBox.text
 try{if(!window.Tesseract){await new Promise((resolve,reject)=>{let s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=resolve;s.onerror=reject;document.head.appendChild(s)})}
 const worker=await Tesseract.createWorker('eng+ara',1,{logger:m=>{if(m.status==='recognizing text')statusBox.textContent='جارٍ قراءة الصورة: '+Math.round((m.progress||0)*100)+'٪'}});const {data}=await worker.recognize(photo.files[0]);await worker.terminate();const text=(data.text||'').replace(/\s+/g,' ').trim();if(text){drug.value=text.slice(0,180);statusBox.textContent='تم استخراج نص مبدئي. راجع الاسم والتركيز بنفسك؛ قراءة الصور قد تخطئ خصوصًا مع العبوات اللامعة أو الخط الصغير.';statusBox.className='status ok'}else{statusBox.textContent='لم نتمكن من قراءة النص. جرّب صورة أوضح أو اكتب اسم الدواء يدويًا.';statusBox.className='status warn'}
 }catch(e){statusBox.textContent='تعذّر تشغيل قارئ النصوص. تأكد من اتصال الإنترنت، أو اكتب اسم الدواء يدويًا.';statusBox.className='status warn'}finally{scan.disabled=false}});
-document.getElementById('lookup').addEventListener('click',()=>{if(!drug.value.trim()){statusBox.textContent='اكتب اسم الدواء أولًا.';statusBox.className='status warn';return}result.style.display='block';result.scrollIntoView({behavior:'smooth',block:'nearest'})});
+
+const arDrugMap={'بروفين':'ibuprofen','ايبوبروفين':'ibuprofen','إيبوبروفين':'ibuprofen','بنادول':'acetaminophen','باراسيتامول':'acetaminophen','أسبرين':'aspirin','اسبرين':'aspirin'};
+const fieldNames={
+ indications_and_usage:'دواعي الاستعمال',purpose:'الغرض من الاستخدام',dosage_and_administration:'الجرعة وطريقة الاستعمال (كما وردت في المصدر)',
+ warnings:'التحذيرات',boxed_warning:'تحذير مهم',contraindications:'موانع الاستعمال',adverse_reactions:'الآثار الجانبية',
+ drug_interactions:'التفاعلات الدوائية',pregnancy:'الحمل',pregnancy_or_breast_feeding:'الحمل والرضاعة',
+ nursing_mothers:'الرضاعة',use_in_specific_populations:'الاستخدام لدى فئات محددة',active_ingredient:'المادة الفعالة',
+ description:'الوصف',clinical_pharmacology:'علم الأدوية السريري',overdosage:'الجرعة الزائدة'
+};
+function clean(v){return Array.isArray(v)?v.join('\n\n'):String(v||'')}
+function translateLink(text){return 'https://translate.google.com/?sl=en&tl=ar&text='+encodeURIComponent(text.slice(0,4500))+'&op=translate'}
+function renderRecord(rec){
+ const o=rec.openfda||{}, brand=(o.brand_name||[])[0]||'غير مذكور', generic=(o.generic_name||[])[0]||'غير مذكور';
+ const maker=(o.manufacturer_name||[])[0]||'غير مذكور', form=(o.dosage_form||[])[0]||'غير مذكور', route=(o.route||[]).join('، ')||'غير مذكور';
+ let sections='';
+ for(const [key,label] of Object.entries(fieldNames)){
+   const value=clean(rec[key]); if(!value) continue;
+   sections+=`<div class="leaflet-section"><h5>${label}</h5><p>${escapeHtml(value)}</p><a class="translate-link" target="_blank" rel="noopener" href="${translateLink(value)}">فتح ترجمة آلية للعربية (تحتاج مراجعة طبية)</a></div>`;
+ }
+ const id=rec.id||'';
+ return `<article class="drug-card"><h4>${escapeHtml(brand)}</h4><div class="meta">المادة/الاسم العلمي: ${escapeHtml(generic)}<br>الشركة: ${escapeHtml(maker)}<br>الشكل الدوائي: ${escapeHtml(form)}<br>طريقة الإعطاء: ${escapeHtml(route)}<br>المصدر: قاعدة بيانات FDA الأمريكية — ليست إثباتًا للتسجيل في مصر.</div>${sections||'<p class="meta">السجل لا يحتوي على أقسام نشرة قابلة للعرض.</p>'}<div class="notice">هذه بيانات النشرة المقدمة إلى FDA وقد لا تطابق العبوة المتداولة في بلدك. الترجمة الآلية ليست ترجمة طبية معتمدة. لا تعتمد على هذه الصفحة لتحديد الجرعة أو اتخاذ قرار علاجي.</div></article>`;
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function searchFDA(term){
+ const normalized=arDrugMap[term.trim()]||term.trim();
+ const candidates=[normalized.toUpperCase(),normalized.toLowerCase()];
+ for(const name of candidates){
+  const q=`openfda.brand_name:"${name}"+openfda.generic_name:"${name}"`;
+  const url='https://api.fda.gov/drug/label.json?search='+encodeURIComponent(q)+'&limit=5';
+  try{const res=await fetch(url);if(!res.ok)continue;const data=await res.json();if(data.results?.length)return data.results}catch(e){}
+ }
+ return [];
+}
+document.getElementById('lookup').addEventListener('click',async()=>{
+ const term=drug.value.trim();
+ if(!term){statusBox.textContent='اكتب اسم الدواء أولًا.';statusBox.className='status warn';return}
+ result.style.display='block';result.innerHTML='<h3>نتيجة البحث</h3><div class="status">جارٍ البحث في قاعدة بيانات النشرات الأمريكية…</div>';result.scrollIntoView({behavior:'smooth',block:'nearest'});
+ const btn=document.getElementById('lookup');btn.disabled=true;
+ try{
+  const records=await searchFDA(term);
+  if(!records.length){
+   result.innerHTML='<h3>لم نعثر على نشرة مطابقة</h3><div class="status warn">لم يظهر تطابق موثوق في قاعدة FDA الأمريكية. هذا لا يعني أن الدواء غير مسجل أو غير موجود في مصر. جرّب الاسم العلمي أو الإنجليزي أو راجع قاعدة هيئة الدواء المصرية.</div><p><a class="translate-link" target="_blank" rel="noopener" href="https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx">فتح قاعدة الأدوية المسجلة — هيئة الدواء المصرية</a></p>';
+  }else{
+   result.innerHTML='<h3>نتائج النشرات المتاحة</h3><div class="status warn">المصدر: FDA الأمريكية. قد تظهر عدة مستحضرات بأسماء أو تركيزات مختلفة. راجع الاسم والشكل والتركيز مع العبوة قبل قراءة أي معلومة. النص الأصلي باللغة الإنجليزية؛ رابط الترجمة آلي وغير معتمد طبيًا.</div><div class="live-list">'+records.map(renderRecord).join('')+'</div>';
+  }
+ }catch(e){result.innerHTML='<h3>تعذر البحث</h3><div class="status warn">تأكد من اتصال الإنترنت وحاول مرة أخرى. قاعدة البيانات الخارجية قد تكون غير متاحة مؤقتًا.</div>'}
+ finally{btn.disabled=false}
+});
 document.getElementById('clear').addEventListener('click',()=>{photo.value='';preview.removeAttribute('src');preview.style.display='none';scan.disabled=true;drug.value='';result.style.display='none';statusBox.textContent='تم مسح الصورة. يمكنك اختيار صورة أخرى.';statusBox.className='status';if(imageUrl)URL.revokeObjectURL(imageUrl);imageUrl=''});
 </script>
 </body></html>
